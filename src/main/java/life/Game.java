@@ -71,10 +71,67 @@ public class Game {
     @PostMapping("/api/life")
     public Result play(@RequestBody List<Integer> path) {
         if (path.size() > EVENTS.size()) throw new ResponseStatusException(BAD_REQUEST);
-        int[] stats = {45,70,45,20};
+        return replay(path, new int[]{45,70,45,20}, null);
+    }
+
+    record Journey(Integer seed, List<Integer> path) {}
+    record Origin(String name, String town, String home, String season) {}
+    record Life(Origin origin, Result game) {}
+
+    static final List<Event> CHILDHOOD=List.of(
+        new Event("비 오는 날의 첫 기억","빗물이 처마를 타고 똑똑 떨어진다. 현관에 작은 노란 장화가 놓여 있다.",
+            new Option("웅덩이를 뛰어넘는다",0,8,0,1),
+            new Option("친구와 종이배를 띄운다",0,0,8,1),
+            new Option("빗소리를 그림으로 그린다",0,0,1,8)),
+        new Event("축제까지 일주일","반 친구들이 마을 축제에서 작은 가게를 열기로 했다. 나는 뭘 맡을까?",
+            new Option("용돈을 모아 재료를 산다",-4,0,4,6),
+            new Option("손님을 부를 노래를 만든다",0,0,8,2),
+            new Option("판매 장부를 쓴다",6,0,0,4)),
+        new Event("방과 후 세 시간","집으로 가는 버스가 한동안 오지 않는다. 이제부터 이 시간을 어떻게 써 볼까?",
+            new Option("운동장에서 달리기를 한다",0,10,1,0),
+            new Option("가게 일을 돕고 돈을 모은다",12,-4,2,0),
+            new Option("도서관에서 잡지를 읽는다",0,0,1,10)));
+
+    @PostMapping("/api/seasons")
+    public Life seasons(@RequestBody Journey request) {
+        if(request.seed==null || request.path==null || request.path.size()>15)
+            throw new ResponseStatusException(BAD_REQUEST);
+        Random random=new Random(request.seed);
+        int town=random.nextInt(4), home=random.nextInt(4);
+        Origin origin=new Origin(
+            List.of("윤슬","하람","지안","여울","하늘","단우","이든","다온","서우","시온","해솔","가온").get(random.nextInt(12)),
+            List.of("갈대가 우거진 물안리","산길 끝 구름재","바닷바람 부는 솔개항","기찻길 옆 은하동").get(town),
+            List.of("아침마다 빵 냄새가 나는 집","할머니와 함께 사는 작은 집","책이 천장까지 쌓인 집","늦게까지 불이 켜진 수선집").get(home),
+            List.of("봄","여름","가을","겨울").get(random.nextInt(4)));
+        int[] stats={25+random.nextInt(20),50+random.nextInt(14),25+random.nextInt(12),4+random.nextInt(8)};
+        stats[town]+=5;
+        stats[home]+=6;
+        return new Life(origin,replay(request.path,stats,origin));
+    }
+
+    static Result replay(List<Integer> path, int[] stats, Origin origin) {
+        int offset=origin==null?0:CHILDHOOD.size();
         List<String> log = new ArrayList<>();
-        for (int turn=0; turn<EVENTS.size(); turn++) {
-            Event event = at(turn, path, stats[1]);
+        for (int turn=0; turn<EVENTS.size()+offset; turn++) {
+            Event event = turn<offset ? CHILDHOOD.get(turn)
+                : at(turn-offset, path.subList(offset,path.size()), stats[1]);
+            if(origin!=null && (turn==3 || turn==8 || turn==13)){
+                String memory=switch(turn){
+                    case 3 -> List.of("장화를 신고 달리던 골목","종이배를 띄웠던 골목","빗소리를 그리던 풍경").get(path.get(0))+"이 눈에 선하다. ";
+                    case 8 -> List.of("어릴 적 축제에서 재료를 고르던","축제에서 노래를 부르던","축제 장부를 함께 쓰던").get(path.get(1))+" 친구가 안부를 물어왔다. ";
+                    default -> "오랜만에 돌아온 고향, "+origin.town+". ";
+                };
+                event=new Event(event.title,memory+event.story,event.options);
+            }
+            if(origin!=null && turn==9){
+                Option[] options=event.options.clone();
+                options[1]=switch(path.get(2)){
+                    case 0 -> new Option("청소년 달리기 교실을 연다",12,8,12,3);
+                    case 1 -> new Option("동네 가게의 운영을 돕는다",18,-2,10,6);
+                    default -> new Option("도서관에서 글쓰기 수업을 연다",10,0,12,12);
+                };
+                event=new Event(event.title,event.story,options);
+            }
             if (path.size()==turn) return new Result(stats, log, event, null);
             Integer id = path.get(turn);
             if (id==null || id<0 || id>=event.options.length) throw new ResponseStatusException(BAD_REQUEST);

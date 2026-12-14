@@ -3,7 +3,7 @@ const palette=[
 ['#65b9e5','#fff4b2','#6ca4b3','#307980','#4aaaba','#205b50','#80b843','#51a654'],
 ['#ba9bc8','#ffd191','#bd7e83','#88586a','#ba8082','#914843','#e19542','#f36f39'],
 ['#6376ae','#fbb99d','#7b79a7','#47557e','#798eb4','#364771','#d9e9ee','#b9dae8']]
-export function scene(ctx,n,t){
+export function scene(ctx,n,t,age=20){
 const [sky,haze,m1,m2,lake,tree,lawn,leaf]=palette[n%4]
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
 const disk=(x,y,r,c)=>{for(let j=-r;j<=r;j++){let a=Math.round(Math.sqrt(r*r-j*j));rect(x-a,y+j,2*a+1,1,c)}}
@@ -26,6 +26,6 @@ for(let i=0;i<125;i++){let x=i*83%360,y=81+i*37%10;rect(x,y,2,1,i%3?tree:'#fff6c
 for(let i=0;i<4;i++){let x=148+i*11,y=19+i%3*4;rect(x,y,2,1,'#364459');rect(x+2,y+1,2,1,'#364459');rect(x+4,y,2,1,'#364459')}
 rect(169,78,23,2,'#29344875')
 const sprite=['   hhhh  ','  hhhhhh ','  hhsss  ','  hssds  ','   ssss  ','  rrrrr  ',' rrrryrr ',' srrryrs ','  rrrrr  ','  dd dd  ','  dd dd  ','  dd ddd ']
-sprite.forEach((s,i)=>[...s].forEach((c,j)=>{if(c!=' ')rect(171+j*2,54+i*2,2,2,{h:n>=8?'#f7ece0':'#3e2c3c',s:'#ffcb98',d:'#273447',r:'#d94b36',y:'#ffd648'}[c])}))
-if(n%4!==1)for(let i=0;i<30;i++)rect((i*53+t*8)%360,(i*29+t*6)%91,2,1,n%4===3?'white':leaf)
+ctx.save();ctx.translate(180,78);ctx.scale(Math.min(1,.42+age*.04),Math.min(1,.42+age*.04));ctx.translate(-180,-78);sprite.forEach((s,i)=>[...s].forEach((c,j)=>{if(c!=' ')rect(171+j*2,54+i*2,2,2,{h:age>=60?'#f7ece0':'#3e2c3c',s:'#ffcb98',d:'#273447',r:'#d94b36',y:'#ffd648'}[c])}))
+ctx.restore();if(n%4!==1)for(let i=0;i<30;i++)rect((i*53+t*8)%360,(i*29+t*6)%91,2,1,n%4===3?'white':leaf)
 }

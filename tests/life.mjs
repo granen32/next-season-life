@@ -23,3 +23,21 @@ assert.equal(state.event,null)
 assert.equal(state.ending,'마을의 선생님')
 assert.deepEqual(state,await play(path))
 console.log('All game API checks passed')
+
+async function seasons(path,seed=42,status=200){
+  const res=await fetch(url.replace('/api/life','/api/seasons'),{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seed,path})
+  })
+  assert.equal(res.status,status)
+  if(status===200)return res.json()
+}
+assert.deepEqual(await seasons([]),await seasons([]))
+await seasons([3],42,400)
+await seasons(Array(16).fill(1),42,400)
+for(const id of [0,1,2]){
+  const choices=[1,2,id,2,2,1,1,2,2]
+  const result=await seasons(choices)
+  assert.match(result.game.event.options[1].label,[/달리기/,/가게/,/도서관/][id])
+  assert.ok((await seasons([...choices,1,2,1,1,0,0])).game.ending)
+}
+console.log('Birth, childhood paths and endings passed')

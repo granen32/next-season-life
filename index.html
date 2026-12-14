@@ -1,0 +1,125 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>나의 다음 계절 · 인생게임</title>
+<style>
+*{box-sizing:border-box}body{background:#fcf8ed;color:#283e38;margin:auto;max-width:960px;padding:0 22px 48px;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{height:80px}strong{font-size:21px;letter-spacing:-1px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #dcdccc;background:#fffdf6;border-radius:12px;padding:7px 13px;font-weight:600}button:hover,button:focus-visible{background:#e7f2df;border-color:#497d55}button:disabled{opacity:.55;cursor:default}canvas{width:100%;display:block;image-rendering:pixelated}figure{position:relative;margin:0;overflow:hidden;border-radius:22px 22px 0 0}figcaption{position:absolute;top:14px;left:16px;padding:5px 14px;background:#183c3ada;color:white;border-radius:20px;font-size:14px}main{border-radius:23px;background:#fffefa;box-shadow:0 7px 0 #e4dfcd;border:1px solid #dedccf}article{padding:24px 34px 32px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-bottom:1px dashed #cccbbb;padding-bottom:21px;margin-bottom:20px}i{display:block;height:7px;border-radius:5px;background:#efece1;overflow:hidden;margin-top:7px}i b{display:block;height:100%}small,nav,footer{font-size:14px}small{font-weight:700;letter-spacing:.04em;color:#43755b}h1{font-size:28px;letter-spacing:-1px;line-height:1.3;margin:6px 0}p{margin:9px 0 20px;color:#52605c}.choices{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}.choices button{text-align:left;padding:15px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;border-bottom-width:3px}.effects{font-size:13px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 9px;color:#26715b}.minus{color:#ad523b}.primary{background:#275a49;color:white;padding:12px 25px}.primary:hover,.primary:focus-visible{background:#36765e}footer{margin-top:22px;text-align:center;color:#63736a}dialog{width:min(460px,94%);color:inherit;border:none;background:#fffdf5;border-radius:20px;padding:24px}dialog::backdrop{background:#162a32a0}dialog p{white-space:pre-line}#line{height:5px;background:#dddcc9}#line div{height:100%;background:#ee9b52;transition:width .4s}svg{vertical-align:middle;margin-right:6px}
+@media(max-width:680px){body{padding:0 10px 28px}header{height:62px}strong{font-size:17px}nav button{font-size:12px;padding:6px 8px}article{padding:16px}section{grid-template-columns:1fr 1fr;gap:11px 20px;font-size:14px;padding-bottom:14px;margin-bottom:12px}.choices{grid-template-columns:1fr}.choices button{padding:11px 14px;gap:4px}h1{font-size:23px}canvas{width:155%;margin-left:-27.5%}figcaption{font-size:12px;top:8px;left:9px}p{font-size:15px;margin-bottom:14px}}
+</style>
+<header><strong><svg width="27" height="28" viewBox="0 0 9 9"><path fill="#367554" d="M4 9V6H2V5H1V4H0V2H3V3H4V4H5V2H6V1H9V4H8V5H6V6H5V9Z"/><path fill="#9dc74f" d="M1 3H3V4H4V5H2V4H1ZM6 3H7V2H8V4H6Z"/></svg>나의 다음 계절</strong><nav><button id="book">인생 기록</button><button id="reset">처음부터</button></nav></header>
+<main><figure><canvas width="360" height="91" aria-label="계절이 바뀌는 호숫가의 픽셀 풍경"></canvas><figcaption></figcaption></figure><div id="line"><div></div></div><article aria-live="polite"></article></main><footer></footer>
+<dialog><form method="dialog"><strong></strong><p></p><div class="row"><button>닫기</button><button class="primary" value="yes">새 인생 시작</button></div></form></dialog>
+<script>
+const $=q=>document.querySelector(q), ctx=$('canvas').getContext('2d')
+const palette=[
+['#86cff2','#ffedcd','#879ac0','#658ba0','#62b8c3','#357866','#8ebd55','#ffb9bb'],
+['#65b9e5','#fff4b2','#6ca4b3','#307980','#4aaaba','#205b50','#80b843','#51a654'],
+['#ba9bc8','#ffd191','#bd7e83','#88586a','#ba8082','#914843','#e19542','#f36f39'],
+['#6376ae','#fbb99d','#7b79a7','#47557e','#798eb4','#364771','#d9e9ee','#b9dae8']]
+function scene(n,t){
+const [sky,haze,m1,m2,lake,tree,lawn,leaf]=palette[n%4]
+const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+const disk=(x,y,r,c)=>{for(let j=-r;j<=r;j++){let a=Math.round(Math.sqrt(r*r-j*j));rect(x-a,y+j,2*a+1,1,c)}}
+let grad=ctx.createLinearGradient(0,0,0,58);grad.addColorStop(0,sky);grad.addColorStop(1,haze);rect(0,0,360,91,grad)
+disk(237,30,13,'#fff4c4')
+for(let k=0;k<8;k++){let x=(k*97+t*1.8)%420-45,y=6+k*13%26;for(let j=0;j<4;j++)rect(x+j*6,y-j%3*2,24-j*4,2,'#fffbe4aa')}
+for(let x=0;x<360;x++){for(let i=0;i<2;i++){let h=35+11*i+Math.sin(x*.042+i)*8+Math.cos(x*.12)*3+Math.sin(x*1.2);rect(x,h,1,60,i?m2:m1)}}
+rect(0,54,360,37,lake)
+for(let k=0;k<85;k++)rect((k*61+t*3)%360,55+k*13%25,3+k%10,1,'#ffeaca66')
+for(let k=0;k<11;k++)rect(226+Math.sin(k*23+t)*6,54+k*2,8+k,1,'#fff0c594')
+for(let x=0;x<360;x++){let y=76-13*((x-180)/180)**2+Math.sin(x*.07)*2;rect(x,y,1,26,tree);rect(x,y+3,1,24,lawn)}
+function oak(x,y,r){rect(x-2,y-28,5,30,'#583e45');disk(x,y-27,r,tree);disk(x-r*.55,y-25,r*.7,tree);disk(x+r*.48,y-28,r*.7,leaf);disk(x-3,y-33,r*.8,leaf);disk(x-7,y-36,r*.46,'#ffefab55')}
+for(let i=0;i<6;i++){oak(i*17,70+i%3,14+i%3);oak(360-i*15,69+i%3,17-i%4)}
+rect(83,51,37,21,'#ffe2a5');rect(111,36,5,15,'#84453f')
+for(let i=0;i<14;i++)rect(91-i,38+i,21+i*2,1,i%4?'#b74839':'#e17244')
+rect(82,52,39,3,'#be754d');rect(98,59,7,13,'#774448')
+for(let x of [87,109]){rect(x,58,7,8,'#6e5050');rect(x+1,59,5,5,'#ffcc51')}
+for(let i=0;i<20;i++)rect(99+i*2,72+i,8+i,1,'#e9c68b')
+for(let i=0;i<125;i++){let x=i*83%360,y=81+i*37%10;rect(x,y,2,1,i%3?tree:'#fff6c7')}
+for(let i=0;i<4;i++){let x=148+i*11,y=19+i%3*4;rect(x,y,2,1,'#364459');rect(x+2,y+1,2,1,'#364459');rect(x+4,y,2,1,'#364459')}
+rect(169,78,23,2,'#29344875')
+const sprite=['   hhhh  ','  hhhhhh ','  hhsss  ','  hssds  ','   ssss  ','  rrrrr  ',' rrrryrr ',' srrryrs ','  rrrrr  ','  dd dd  ','  dd dd  ','  dd ddd ']
+sprite.forEach((s,i)=>[...s].forEach((c,j)=>{if(c!=' ')rect(171+j*2,54+i*2,2,2,{h:n>=8?'#f7ece0':'#3e2c3c',s:'#ffcb98',d:'#273447',r:'#d94b36',y:'#ffd648'}[c])}))
+if(n%4!==1)for(let i=0;i<30;i++)rect((i*53+t*8)%360,(i*29+t*6)%91,2,1,n%4===3?'white':leaf)
+}
+// Every choice has four effects: savings, health, bonds, experience.
+const events=[
+['첫 월급이 들어왔다','통장에 처음으로 내 이름으로 번 돈이 찍혔다. 퇴근길, 역 앞에서 발걸음이 멈춘다.',
+['야간 수업에 등록한다',-12,-4,0,20],['친구와 첫 기차 여행을 떠난다',-15,8,18,0],['주말에도 일해 목돈을 모은다',26,-10,-4,5]],
+['나만의 방','버스로 두 시간 걸리는 직장 근처에 작은 방이 나왔다. 창문을 열면 호수가 보인다.',
+['직장 앞에 방을 얻는다',-18,18,0,5],['친구와 집을 나눠 쓴다',5,-3,16,0],['통근하며 오디오북을 듣는다',16,-9,0,12]],
+['다시 온 초대장','오래전 인연이 내게 새 일을 제안했다. 마침 회사에서도 승진 기회가 생겼다.',
+['함께 작은 가게를 연다',-22,-6,12,24],['회사에서 새 팀을 맡는다',25,-12,0,13],['한 달만 쉬어 간다',-10,22,6,0]],
+['아주 긴 토요일','몇 달 만에 일정이 없는 주말. 휴대폰에는 부재중 전화가 두 통 와 있다.',
+['가족과 저녁을 먹는다',-5,4,17,0],['호숫가 달리기를 시작한다',0,20,-3,3],['밀린 외주를 마무리한다',24,-8,-5,8]],
+['낡은 셔터 앞에서','자주 가던 동네 책방이 문을 닫는다. 주인아저씨가 공간을 이어받을 사람을 찾고 있다.',
+['동네 사람들과 운영한다',-15,-4,19,12],['온라인 서점으로 바꿔 본다',-20,-7,3,24],['주말 독서 모임을 꾸린다',0,5,10,7]],
+['비가 그친 아침','어젯밤 폭우로 지하에 물이 찼다. 오늘은 오래 준비한 발표가 있는 날이다.',
+['이웃과 함께 물을 퍼낸다',0,-7,22,4],['수리를 맡기고 발표하러 간다',-12,0,0,20],['오전에 정리하고 오후에 일한다',12,-12,4,8]],
+['두 번째 명함','첫 직장에서 알던 동료가 전화를 걸었다. 이제는 내 방식대로 일해 보고 싶다.',
+['독립해 내 이름을 건다',-15,-6,0,22],['경험을 살려 강의를 연다',12,-5,12,8],['근무일을 주 4일로 줄인다',-8,18,8,0]],
+['창고 속 상자','오래된 상자에서 스무 살의 나를 만났다.',
+['그 시절 사람들을 다시 만난다',-6,4,22,0],['오래 묵힌 꿈을 다시 배운다',-11,8,0,20],['추억을 글로 써서 기고한다',12,0,4,10]],
+['호수 너머로','다른 도시에서 1년만 일해 보지 않겠냐는 편지가 왔다. 이곳엔 내가 아는 얼굴이 참 많다.',
+['새 도시로 떠난다',24,-5,-12,16],['이곳에서 후배를 키운다',4,-3,15,10],['두 도시를 천천히 여행한다',-14,15,6,8]],
+['마지막 출근길','늘 같은 시간에 타던 버스에 올랐다. 내일부터는 아침을 마음대로 쓸 수 있다.',
+['작은 텃밭을 가꾼다',-6,20,4,0],['동네 아이들에게 기술을 가르친다',0,-3,16,12],['조금 더 일해 여윳돈을 만든다',25,-9,-3,0]],
+['파란 대문','호숫가의 빈집에 불이 켜졌다. 마을에서 한 사람씩 이 공간을 맡아 달라고 한다.',
+['누구나 쉬는 정원을 만든다',-12,12,13,0],['내가 모은 책을 전시한다',-8,0,8,18],['작은 주말 시장을 연다',15,-5,10,6]],
+['미래에 띄우는 편지','스무 살의 누군가가 삶에서 가장 소중한 것이 뭐냐고 묻는다. 한 문장만 적어 보자.',
+['“곁에 있는 사람을 자주 만나렴.”',0,4,17,0],['“새로운 걸 배우는 데 늦은 때는 없어.”',0,0,3,18],['“가끔은 멈춰서 숨을 고르렴.”',0,18,0,0]]]
+const names=['자금','건강','관계','경험'],colors=['#df9934','#df7564','#8e79be','#479582']
+const key='next-season-v1',fresh=()=>({stats:[45,70,45,20],log:[],ends:[]})
+let game=fresh(),saved=true
+try{const data=JSON.parse(localStorage.getItem(key));if(data?.log?.length<=12&&data.stats?.length===4&&Array.isArray(data.ends))game=data}catch{}
+const clamp=x=>Math.max(0,Math.min(100,x))
+function ending(){
+const [a,b,c,d]=game.stats
+if(Math.min(a,b,c,d)>=75)return '네 계절이 고른 삶'
+if(c>=90&&d>=90)return '마을의 선생님'
+if(a>=90&&b>=75)return '시간을 산 사람'
+return ['든든한 살림꾼','호숫길 산책자','모두의 이웃','평생의 탐험가'][game.stats.indexOf(Math.max(...game.stats))]
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(game))}catch{saved=false}}
+function choiceList(){
+const n=game.log.length, [title,body,...options]=events[n],actions=options.map(x=>x.slice())
+let story=body
+if(n===2)story=['야간 수업에서 만난 짝꿍이 동업을 제안했다.','기차 여행을 함께한 친구가 동업을 제안했다.','주말에 함께 일한 선배가 동업을 제안했다.'][game.log[0].id]+' 회사에서도 승진 기회가 생겼다.'
+if(n===6&&game.log[2].id===0){story='함께 연 가게가 단골들로 북적인다. 이제 다음 일을 정할 때다.';actions[0]=['두 번째 가게를 연다',18,-10,6,15]}
+if(n===7)story+=[' 그때의 수업 노트가 아직 남아 있다.',' 구겨진 기차표 두 장이 나왔다.',' 첫 적금 통장에 빼곡한 숫자가 보인다.'][game.log[0].id]
+if(n===10&&game.log[4].id===0){story='함께 책방을 지킨 이웃들이 빈집 수리비를 보태 줬다.';actions[1]=['책방의 두 번째 공간을 연다',8,0,10,17]}
+if(game.stats[1]<25)actions.push(['일정을 비우고 푹 쉰다',0,30,0,0])
+return {title,story,actions}}
+function pick(id){
+const action=choiceList().actions[id]
+if(!action||game.stats[0]+action[1]<0)return
+const old=game.stats
+game.stats=old.map((v,i)=>clamp(v+action[i+1]))
+game.log.push({id,label:action[0],delta:game.stats.map((v,i)=>v-old[i])})
+if(game.log.length===12&&!game.ends.includes(ending()))game.ends.push(ending())
+save();render()}
+function effects(changes){return '<span class="effects">'+changes.map((v,i)=>v?'<span class="'+(v<0?'minus':'')+'">'+names[i]+' '+(v>0?'+':'')+v+'</span>':'').join('')+'</span>'}
+function render(){
+const n=game.log.length, panel=$('article')
+$('figcaption').textContent=(20+5*n)+'세  ·  '+['봄','여름','가을','겨울'][n%4]
+$('#line div').style.width=n/12*100+'%'
+panel.innerHTML='<section>'+game.stats.map((v,i)=>'<div><div class="row">'+names[i]+'<b>'+v+'</b></div><i><b style="width:'+v+'%;background:'+colors[i]+'"></b></i></div>').join('')+'</section>'
+if(n===12){
+panel.innerHTML+='<small>나의 엔딩 · '+game.ends.length+' / 7 수집</small><h1>'+ending()+'</h1><p></p><button class="primary">다른 인생 살아보기</button>'
+$('article p').textContent='스무 살, 나는 ‘'+game.log[0].label+'’를 택했다. 예순에는 ‘'+game.log[8].label+'’를 골랐다. 그리고 여든이 된 오늘, '+({'네 계절이 고른 삶':'사람과 일, 내 몸을 두루 돌본 날들이 잔잔한 호수에 비친다.','마을의 선생님':'내가 배운 걸 나누러 가는 길에 반가운 얼굴들이 기다린다.','시간을 산 사람':'모아 둔 돈과 건강한 두 다리로 내일의 여행을 계획한다.','든든한 살림꾼':'오래 쌓아 온 여유 덕분에 다음 꿈을 고를 수 있다.','호숫길 산책자':'두 발로 호수 한 바퀴를 거뜬히 걷는다.','모두의 이웃':'생일상을 둘러싼 의자가 모자란다.','평생의 탐험가':'새 공책 첫 장에 다음에 배울 것을 적는다.'})[ending()]
+$('article button').onclick=restart
+}else{
+const {title,story,actions}=choiceList()
+panel.innerHTML+='<small>선택 '+(n+1)+' / 12</small><h1>'+title+'</h1><p>'+story+'</p><div class="choices"></div>'
+actions.forEach(([label,...diff],id)=>{const b=document.createElement('button');b.disabled=game.stats[0]+diff[0]<0;b.innerHTML=label+(b.disabled?' · 자금 부족':'')+effects(diff.map((v,i)=>clamp(game.stats[i]+v)-game.stats[i]));b.onclick=()=>pick(id);$('.choices').append(b)})
+}
+$('footer').textContent=(saved?'이 브라우저에 자동 저장':'현재 창에서만 진행')+'  ·  '+(n===12?'인생 기록에서 지난 선택을 확인하세요':'한 번의 선택으로 5년이 흘러요')
+scene(n,0)}
+function restart(){game={...fresh(),ends:game.ends};save();render()}
+function modal(reset){
+const d=$('dialog');d.returnValue=''
+$('dialog strong').textContent=reset?'처음부터 시작할까요?':'인생 기록 · '+game.ends.length+'/7'
+$('dialog p').textContent=reset?'현재 인생 기록은 지워지고 수집한 엔딩은 남아요.':(game.log.map((r,i)=>(20+i*5)+'세  '+r.label).join('\n')||'첫 선택을 하면 여기에 기록돼요.')+(game.ends.length?'\n\n수집한 엔딩\n'+game.ends.join(' · '):'')
+$('dialog .primary').hidden=!reset;d.showModal()}
+$('dialog').onclose=()=>{if($('dialog').returnValue==='yes')restart()}
+$('#reset').onclick=()=>modal(true);$('#book').onclick=()=>modal(false)
+render()
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!document.hidden)scene(game.log.length,performance.now()/1000)},100)
+</script></html>

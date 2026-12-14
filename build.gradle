@@ -1,0 +1,11 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+}
+repositories { mavenCentral() }
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.7')
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+}
+processResources { from('frontend/out') { into 'static' } }
+bootJar { archiveFileName = 'game.jar' }
